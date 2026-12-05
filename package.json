@@ -12,7 +12,8 @@
         "start": "next start",
         "lint": "next lint",
         "test": "vitest run",
-        "seed": "tsx scripts/seed.ts"
+        "seed": "tsx scripts/seed.ts",
+        "kb:ingest": "tsx scripts/ingest-kb.ts"
     },
     "dependencies": {
         "@anthropic-ai/sdk": "^0.32.1",

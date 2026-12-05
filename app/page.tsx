@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import ChatWidget from "@/components/ChatWidget";
 import Logo from "@/components/Logo";
 import { formatINR } from "@/lib/format";
 import { priceAt } from "@/lib/pricing";
@@ -376,6 +377,7 @@ export default function LandingPage() {
           </nav>
         </div>
       </footer>
+      <ChatWidget />
     </div>
   );
 }
