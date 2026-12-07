@@ -60,7 +60,46 @@ export async function upsertRecords(host: string, records: Record_[]) {
   if (!r.ok) throw new Error(`upsert failed: ${r.status} ${await r.text()}`);
 }
 
-export type Hit = { id: string; score: number; title: string; body: string; category: string };
+/* ---------- Pinecone Assistant (answers from the documents uploaded to the "parakh" assistant) ---------- */
+
+export const ASSISTANT_NAME = process.env.PINECONE_ASSISTANT || "parakh";
+let assistantHostCache: string | null = null;
+
+async function assistantHost(): Promise<string | null> {
+  if (assistantHostCache) return assistantHostCache;
+  const r = await fetch(`${CONTROL}/assistant/assistants/${ASSISTANT_NAME}`, { headers: headers(), cache: "no-store", signal: AbortSignal.timeout(6000) });
+  if (!r.ok) return null;
+  return (assistantHostCache = ((await r.json()) as { host: string }).host);
+}
+
+/** Ask the Pinecone Assistant. Returns null on any failure so the caller can fall back. */
+export async function assistantChat(messages: { role: "user" | "assistant"; content: string }[]): Promise<{ reply: string; sources: string[] } | null> {
+  try {
+    const host = await assistantHost();
+    if (!host) return null;
+    const r = await fetch(`${host}/assistant/chat/${ASSISTANT_NAME}`, {
+      method: "POST",
+      headers: headers({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ messages, stream: false }),
+      signal: AbortSignal.timeout(25000),
+    });
+    if (!r.ok) {
+      console.error("[chat] assistant failed", r.status);
+      return null;
+    }
+    const j = (await r.json()) as { message?: { content?: string }; citations?: { references?: { file?: { name?: string } }[] }[] };
+    const reply = j.message?.content?.trim();
+    if (!reply) return null;
+    // File names only: the citations also carry signed download URLs, which must not reach the browser.
+    const sources = [...new Set((j.citations ?? []).flatMap((c) => c.references ?? []).map((x) => x.file?.name).filter((n): n is string => !!n))].slice(0, 3);
+    return { reply, sources };
+  } catch {
+    console.error("[chat] assistant error");
+    return null;
+  }
+}
+
+export type Hit ={ id: string; score: number; title: string; body: string; category: string };
 
 export async function searchKb(query: string, topK = 4): Promise<Hit[] | null> {
   try {

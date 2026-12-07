@@ -87,7 +87,7 @@ export default function ChatWidget() {
                     m.role === "user" ? "bg-forest text-on-forest" : "bg-gold-tint text-ink"
                   }`}
                 >
-                  {m.content}
+                  {m.content.replace(/\*\*/g, "")}
                 </p>
               </div>
             ))}

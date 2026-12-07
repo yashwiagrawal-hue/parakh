@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aiEnabled } from "@/lib/ai/claude";
-import { searchKb } from "@/lib/chat/pinecone";
+import { assistantChat, searchKb } from "@/lib/chat/pinecone";
 import { guardAiRequest } from "@/lib/server/guard";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +34,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Send a short question and try again." }, { status: 400 });
   }
   const messages = parsed.data.messages;
+
+  // 1. Pinecone Assistant: answers from the documents uploaded to the "parakh" assistant.
+  const fromAssistant = await assistantChat(messages);
+  if (fromAssistant) return NextResponse.json(fromAssistant);
+
+  // 2. Fallback: our own knowledge base in the Pinecone index (below).
 
   // Search with the last user message plus the one before it, so follow-ups like "and the advance?" keep their topic.
   const recentUser = messages.filter((m) => m.role === "user").slice(-2).map((m) => m.content).join(" ");
