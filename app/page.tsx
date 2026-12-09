@@ -1,8 +1,10 @@
 import { ChevronDown, Eye, FileText, Languages, Lock, Scale, ShieldAlert, ShieldCheck, TrendingUp, Zap } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import ChatWidget from "@/components/ChatWidget";
 import Logo from "@/components/Logo";
+import LoopVideo from "@/components/LoopVideo";
 import { formatINR } from "@/lib/format";
 import { priceAt } from "@/lib/pricing";
 import { SEED_JEWELLER } from "@/lib/seed";
@@ -83,6 +85,11 @@ const FAQ: [string, string][] = [
 const anchor = (n: string) => `#${n.toLowerCase().replace(/\s+/g, "-")}`;
 const delay = (i: number) => ({ "--i": i }) as CSSProperties;
 
+/** A real photograph that fills its relatively positioned, fixed-ratio parent. */
+function Photo({ name, alt, sizes, className = "", position = "center" }: { name: string; alt: string; sizes: string; className?: string; position?: string }) {
+  return <Image src={`/media/photos/${name}.jpg`} alt={alt} fill sizes={sizes} className={`object-cover ${className}`} style={{ objectPosition: position }} />;
+}
+
 /** One ruled line of a price slip: label ..... amount. */
 function Leader({ label, sub, value, strong }: { label: ReactNode; sub?: string; value: string; strong?: boolean }) {
   return (
@@ -139,42 +146,33 @@ export default function LandingPage() {
 
       <main>
         {/* Hero: the quote itself is the hero. A paper estimate slip, priced line by line from the real engine. */}
-        <section className="relative">
-          <div aria-hidden className="hero-glow absolute inset-x-0 top-0 h-[34rem] sm:h-[38rem]" />
-          <div className="relative mx-auto grid max-w-7xl gap-14 px-4 pb-20 pt-8 sm:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-16 lg:pb-28 lg:pt-14">
-            <div>
-              <p className="font-serif text-lg italic text-gold-ink">Fair prices. Happy customers.</p>
-              <h1 className="mt-5 font-serif text-[2.6rem] font-normal leading-[1.06] tracking-[-0.015em] sm:text-6xl lg:text-[4.1rem]">
-                Turn WhatsApp enquiries into trusted jewellery quotes in under 2&nbsp;minutes.
-              </h1>
-              <p className="mt-7 max-w-md text-lg leading-relaxed text-ink/80">
-                Full price breakup, IBJA comparison and written rate-lock terms — all in one link.
-              </p>
-              <div className="mt-9 flex flex-wrap gap-4">
-                <Link href="/dashboard" className="btn px-7 py-3">
-                  Get Started Free
-                </Link>
-                <a href="#how-it-works" className="btn-outline px-6 py-3">
-                  Watch Demo
-                </a>
+        <section className="px-3 sm:px-6">
+          <div className="relative mx-auto max-w-[88rem] overflow-hidden rounded-[1.75rem] bg-forest sm:rounded-[2.25rem]">
+            <LoopVideo eager src="/media/video/hero-jewellery.mp4" className="absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(95deg,rgb(20_38_28/0.92)_0%,rgb(20_38_28/0.78)_45%,rgb(20_38_28/0.35)_100%)]" />
+            <div className="relative grid gap-12 px-6 py-14 sm:px-12 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16 lg:px-16 lg:py-24">
+              <div>
+                <p className="font-serif text-lg italic text-[#E3CB9A]">Fair prices. Happy customers.</p>
+                <h1 className="mt-5 font-serif text-[2.5rem] font-normal leading-[1.06] tracking-[-0.015em] text-on-forest sm:text-6xl lg:text-[4rem]">
+                  Turn WhatsApp enquiries into trusted jewellery quotes in under 2&nbsp;minutes.
+                </h1>
+                <p className="mt-7 max-w-md text-lg leading-relaxed text-on-forest/90">
+                  Full price breakup, IBJA comparison and written rate-lock terms — all in one link.
+                </p>
+                <div className="mt-9 flex flex-wrap gap-4">
+                  <Link href="/dashboard" className="btn !bg-[#E3CB9A] px-7 py-3 !text-forest hover:!bg-white">
+                    Get Started Free
+                  </Link>
+                  <a href="#how-it-works" className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/70 px-6 py-3 font-medium text-on-forest hover:bg-white/10">
+                    See how it works
+                  </a>
+                </div>
               </div>
 
-              <ul className="mt-14 flex max-w-xl flex-col gap-5 border-t border-gold/60 pt-6 sm:flex-row sm:gap-8">
-                {FEATURES.map(({ icon: Icon, title, text }) => (
-                  <li key={title} className="flex-1">
-                    <Icon aria-hidden size={20} strokeWidth={1.5} className="text-gold-ink" />
-                    <p className="mt-2 font-semibold">{title}</p>
-                    <p className="text-sm text-muted">{text}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-none lg:pl-6" aria-hidden>
-              <div className="slip relative mx-auto w-full max-w-[24rem] lg:rotate-[1.8deg]">
-                <div className="overflow-hidden rounded-t-[10rem] bg-[#E7D5B7]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/photos/hero-ring.jpg" alt="" className="aspect-[5/4] w-full object-cover object-left" />
+              <div className="relative mx-auto w-full max-w-[24rem] lg:ml-auto" aria-hidden>
+                <div className="slip relative mx-auto w-full lg:rotate-[1.8deg]">
+                <div className="relative aspect-[5/3] overflow-hidden rounded-t-[8rem] bg-[#E7D5B7]">
+                  <Photo name="ring-necklace-plate" alt="" sizes="384px" position="50% 62%" />
                 </div>
                 <div className="px-6 pb-8 pt-5">
                   <p className="font-serif text-2xl">Custom Ring Quote</p>
@@ -203,16 +201,60 @@ export default function LandingPage() {
                 <span className="slip-edge" />
               </div>
             </div>
+            </div>
+          </div>
+
+          <ul className="mx-auto mt-10 grid max-w-7xl gap-6 px-1 sm:grid-cols-3 sm:px-5">
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex items-start gap-3">
+                <Icon aria-hidden size={22} strokeWidth={1.5} className="mt-0.5 shrink-0 text-gold-ink" />
+                <div>
+                  <p className="font-semibold">{title}</p>
+                  <p className="text-sm text-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Gallery: the kinds of piece customers ask about on WhatsApp. */}
+        <section aria-label="Jewellery gallery" className="mx-auto max-w-7xl px-4 pb-20 pt-20 sm:px-8 lg:pb-28 lg:pt-28">
+          <Heading title="Every kind of piece, quoted the same clear way" text="Rings, chains, bridal sets and everyday studs. Parakh prices what the customer asked for, line by line." />
+          <div className="mt-10 grid grid-flow-dense auto-rows-[9rem] grid-cols-2 gap-3 sm:auto-rows-[11rem] sm:gap-4 lg:auto-rows-[12rem] lg:grid-cols-4">
+            <figure className="relative row-span-3 overflow-hidden rounded-2xl bg-[#6b1d3f]">
+              <Photo name="bridal-set-velvet" alt="Temple gold bridal necklace set with pearl drops on a velvet bust" sizes="(min-width:1024px) 25vw, 50vw" position="50% 40%" />
+            </figure>
+            <figure className="relative row-span-2 overflow-hidden rounded-2xl bg-[#efe9dd]">
+              <Photo name="ring-necklace-plate" alt="Gold ring and star pendant on a scalloped white dish" sizes="(min-width:1024px) 25vw, 50vw" position="50% 60%" />
+            </figure>
+            <figure className="relative col-span-2 row-span-2 overflow-hidden rounded-2xl bg-[#2a1f1a] lg:col-span-2">
+              <Photo name="traditional-closeup" alt="Close-up of an antique gold pendant set with rubies and emeralds" sizes="(min-width:1024px) 50vw, 100vw" position="50% 60%" />
+            </figure>
+            <figure className="relative row-span-2 overflow-hidden rounded-2xl bg-[#d9d2c6] lg:row-span-1">
+              <Photo name="earrings-mirror" alt="Diamond-set gold hoop earrings resting on a small mirror" sizes="(min-width:1024px) 25vw, 50vw" position="50% 40%" />
+            </figure>
+            <figure className="relative row-span-1 overflow-hidden rounded-2xl bg-[#b3281f]">
+              <Photo name="bridal-set-saree" alt="Gold bangles and bridal jewellery on a red banarasi saree" sizes="(min-width:1024px) 25vw, 50vw" position="30% 60%" />
+            </figure>
+            <figure className="relative col-span-2 row-span-1 overflow-hidden rounded-2xl bg-[#7a7468] lg:col-span-1">
+              <Photo name="bracelet-pendant" alt="Gold chain, initial pendant and diamond bracelet on grey linen" sizes="(min-width:1024px) 50vw, 100vw" position="50% 50%" />
+            </figure>
           </div>
         </section>
 
-        {/* How it works: a ledger of four timed steps. */}
+        {/* How it works: a ledger of four timed steps, with a photo beside it. */}
         <section id="how-it-works" className="scroll-mt-6 border-t border-line bg-surface/70">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 lg:py-28">
-            <Heading title="From WhatsApp message to a quote link in four steps" text="No spreadsheets and no calculator. You stay in charge of every number before it goes out." />
-            <ol className="mt-12 border-t border-ink/70">
+            <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+              <div className="lg:sticky lg:top-8 lg:self-start">
+                <Heading title="From WhatsApp message to a quote link in four steps" text="No spreadsheets and no calculator. You stay in charge of every number before it goes out." />
+                <figure className="relative mt-8 hidden aspect-[4/5] max-w-xs overflow-hidden rounded-t-[10rem] rounded-b-2xl bg-[#efe9dd] lg:block">
+                  <Photo name="necklaces-pendants" alt="Fine gold pendant necklaces in a white dish on marble" sizes="320px" position="30% 55%" />
+                </figure>
+              </div>
+            <ol className="border-t border-ink/70">
               {STEPS.map(({ title, text, time }, i) => (
-                <li key={title} className="grid grid-cols-[3rem_1fr] gap-x-4 gap-y-1 border-b border-line py-6 md:grid-cols-[4rem_15rem_1fr_5rem] md:items-baseline md:gap-x-8">
+                <li key={title} className="grid grid-cols-[3rem_1fr] gap-x-4 gap-y-1 border-b border-line py-6 md:grid-cols-[3rem_11rem_1fr_4rem] md:items-baseline md:gap-x-6">
                   <span className="tnum row-span-3 font-serif text-4xl leading-none text-gold-ink md:row-span-1">{i + 1}</span>
                   <p className="font-serif text-2xl leading-tight">{title}</p>
                   <p className="max-w-xl text-[0.95rem] leading-relaxed text-muted">{text}</p>
@@ -220,6 +262,7 @@ export default function LandingPage() {
                 </li>
               ))}
             </ol>
+            </div>
           </div>
         </section>
 
@@ -246,8 +289,10 @@ export default function LandingPage() {
         </section>
 
         {/* For jewellers: forest band, two ledgers side by side */}
-        <section id="for-jewellers" className="scroll-mt-6 bg-forest text-on-forest">
-          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 lg:py-28">
+        <section id="for-jewellers" className="relative scroll-mt-6 overflow-hidden bg-forest text-on-forest">
+          <LoopVideo desktopOnly src="/media/video/diamonds.mp4" className="absolute inset-0 h-full w-full object-cover" />
+          <div aria-hidden className="absolute inset-0 bg-forest/70" />
+          <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-8 lg:py-28">
             <Heading light title="Made for shops that quote on WhatsApp every day" text="Custom orders are where trust is won or lost. Parakh gives your price the paperwork it deserves." />
             <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-20">
               {[
@@ -325,12 +370,13 @@ export default function LandingPage() {
 
         {/* Closing call to action */}
         <section className="px-4 pb-20 sm:px-8">
-          <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 border-y-[3px] border-double border-forest/50 py-12 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-3xl sm:text-4xl">Send your next quote the trusted way.</h2>
-              <p className="mt-2 max-w-xl text-muted">Paste a WhatsApp enquiry and see the full breakup in under 2 minutes.</p>
+          <div className="relative mx-auto flex max-w-7xl flex-col items-start gap-6 overflow-hidden rounded-[1.75rem] bg-forest px-6 py-14 text-on-forest sm:flex-row sm:items-center sm:justify-between sm:px-12">
+            <Photo name="traditional-closeup" alt="" sizes="1200px" className="opacity-25" position="50% 60%" />
+            <div className="relative">
+              <h2 className="text-3xl !text-on-forest sm:text-4xl">Send your next quote the trusted way.</h2>
+              <p className="mt-2 max-w-xl text-on-forest/90">Paste a WhatsApp enquiry and see the full breakup in under 2 minutes.</p>
             </div>
-            <Link href="/login" className="btn px-7 py-3">
+            <Link href="/login" className="btn relative !bg-[#E3CB9A] px-7 py-3 !text-forest hover:!bg-white">
               Get Started Free
             </Link>
           </div>

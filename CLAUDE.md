@@ -11,7 +11,7 @@ concept board (7 screens: Landing, Dashboard, Create Quote steps 1–3, Customer
 - **Sent quotes keep their rate.** `rateUsed` and `ibjaRateUsed` are snapshotted at creation. After sending, only `status` and `viewedAt` may change.
 - **The server recomputes.** `POST /api/quotes` rebuilds the breakdown from the stored rates; it never trusts prices from the browser.
 - **No personal data in URLs.** Public links use a random 8-character slug. Customer name and phone live only in the quote record.
-- **Catalogue images are original.** Our own SVG illustrations or the jeweller's photos. Never copy brand or stock images.
+- **Catalogue images are original.** Our own SVG illustrations or the jeweller's photos. Never copy brand or stock images. Exception: the landing page's photos and videos in `public/media/` are Pexels files (Pexels License, free commercial use), used with the owner's approval; keep quote and catalogue images original.
 - **No secrets in code or git.** `.env.local` (Blob token) stays git-ignored.
 - **Ask before** adding a paid service, a real payment gateway or an auth provider.
 
